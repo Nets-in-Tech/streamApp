@@ -1,0 +1,257 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import { createClient } from 'redis';
+import axios from 'axios';
+
+// ============================================================
+// Configuration
+// ============================================================
+const PORT = process.env.PORT || 5000;
+const TMDB_API_KEY = process.env.TMDB_API_KEY;
+const TMDB_BASE_URL = process.env.TMDB_BASE_URL || 'https://api.themoviedb.org/3';
+const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
+const CACHE_TTL = 60 * 60; // 1 hour in seconds
+
+// ============================================================
+// Redis client setup
+// ============================================================
+const redisClient = createClient({ url: REDIS_URL });
+
+redisClient.on('error', (err) => {
+  console.error('Redis error:', err.message);
+});
+
+// ============================================================
+// Express app
+// ============================================================
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// ============================================================
+// TMDB base request helper
+// ============================================================
+const tmdb = axios.create({
+  baseURL: TMDB_BASE_URL,
+  params: { api_key: TMDB_API_KEY, language: 'en-US' },
+});
+
+// ============================================================
+// Cache helper
+// ============================================================
+async function getOrSetCache(key, fetchFn, ttl = CACHE_TTL) {
+  try {
+    const cached = await redisClient.get(key);
+    if (cached) {
+      return { data: JSON.parse(cached), fromCache: true };
+    }
+  } catch (err) {
+    // Redis is unavailable — fall through to fetching fresh data
+    console.warn('Cache read failed, fetching fresh data:', err.message);
+  }
+
+  const data = await fetchFn();
+
+  try {
+    await redisClient.set(key, JSON.stringify(data), { EX: ttl });
+  } catch (err) {
+    console.warn('Cache write failed:', err.message);
+  }
+
+  return { data, fromCache: false };
+}
+
+// ============================================================
+// Validation helpers
+// ============================================================
+const VALID_MEDIA_TYPES = ['movie', 'tv'];
+const VALID_TIME_WINDOWS = ['day', 'week'];
+
+function validateMediaType(mediaType, res) {
+  if (!VALID_MEDIA_TYPES.includes(mediaType)) {
+    res.status(400).json({
+      error: `Invalid media type '${mediaType}'. Must be one of: ${VALID_MEDIA_TYPES.join(', ')}`,
+    });
+    return false;
+  }
+  return true;
+}
+
+// ============================================================
+// API 1: Discover movies/tv shows (based on user choice)
+// Supports filters: year, genre, rating (min vote average), page, sort_by
+// ============================================================
+app.get('/api/discover/:mediaType', async (req, res, next) => {
+  try {
+    const { mediaType } = req.params;
+    if (!validateMediaType(mediaType, res)) return;
+
+    const { year, genre, rating, page, sort_by } = req.query;
+
+    // Build TMDB discover params
+    const params = {
+      include_adult: false,
+      include_video: false,
+      page: page ? Number(page) : 1,
+      sort_by: sort_by || 'popularity.desc',
+    };
+
+    if (year) params.year = year; // works for movie; for tv use first_air_date_year
+    if (genre) params.with_genres = genre;
+    if (rating) params['vote_average.gte'] = Number(rating);
+
+    // For TV use first_air_date_year instead of year
+    if (mediaType === 'tv' && year) {
+      delete params.year;
+      params.first_air_date_year = year;
+    }
+
+    // Build a unique cache key from media type + all relevant query params
+    const cacheKey = `discover:${mediaType}:${JSON.stringify({
+      year, genre, rating, page, sort_by,
+    })}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const response = await tmdb.get(`/discover/${mediaType}`, { params });
+      return response.data;
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
+// API 2: Trending movies/tv shows (for hero carousel)
+// ============================================================
+app.get('/api/trending/:mediaType', async (req, res, next) => {
+  try {
+    const { mediaType } = req.params;
+    if (!validateMediaType(mediaType, res)) return;
+
+    const timeWindow = req.query.time_window || 'day';
+    if (!VALID_TIME_WINDOWS.includes(timeWindow)) {
+      return res.status(400).json({
+        error: `Invalid time_window '${timeWindow}'. Must be one of: ${VALID_TIME_WINDOWS.join(', ')}`,
+      });
+    }
+
+    const cacheKey = `trending:${mediaType}:${timeWindow}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const response = await tmdb.get(`/trending/${mediaType}/${timeWindow}`);
+      return response.data;
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
+// API 3: Search movies and tv shows (not based on user choice)
+// Returns both movies and tv shows combined
+// ============================================================
+app.get('/api/search', async (req, res, next) => {
+  try {
+    const { q, page } = req.query;
+    if (!q || !q.trim()) {
+      return res.status(400).json({ error: 'Query parameter "q" is required' });
+    }
+
+    const cacheKey = `search:${q.trim().toLowerCase()}:${page || 1}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const pageNum = page ? Number(page) : 1;
+
+      // Fetch both movies and tv shows in parallel
+      const [movieRes, tvRes] = await Promise.all([
+        tmdb.get('/search/movie', { params: { query: q, page: pageNum } }),
+        tmdb.get('/search/tv', { params: { query: q, page: pageNum } }),
+      ]);
+
+      const movies = movieRes.data.results || [];
+      const tvShows = tvRes.data.results || [];
+
+      // Tag each result with its media type
+      const taggedMovies = movies.map((item) => ({ ...item, media_type: 'movie' }));
+      const taggedShows = tvShows.map((item) => ({ ...item, media_type: 'tv' }));
+
+      return {
+        page: pageNum,
+        movies: taggedMovies,
+        tv_shows: taggedShows,
+        total_movies: movieRes.data.total_results || 0,
+        total_tv_shows: tvRes.data.total_results || 0,
+      };
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
+// Health check endpoint
+// ============================================================
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', redis: redisClient.isReady ? 'connected' : 'disconnected' });
+});
+
+// ============================================================
+// 404 handler
+// ============================================================
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// ============================================================
+// Global error handler
+// ============================================================
+app.use((err, req, res, next) => {
+  console.error('Server error:', err.message);
+
+  if (err.response) {
+    // TMDB returned an error
+    const { status, data } = err.response;
+    return res.status(502).json({
+      error: 'Upstream TMDB error',
+      status,
+      message: data?.status_message || err.message,
+    });
+  }
+
+  if (err.code === 'ECONNREFUSED' || err.code === 'ECONNRESET') {
+    return res.status(503).json({ error: 'TMDB service unavailable' });
+  }
+
+  res.status(500).json({ error: 'Internal server error', message: err.message });
+});
+
+// ============================================================
+// Start server
+// ============================================================
+async function startServer() {
+  try {
+    await redisClient.connect();
+    console.log('Redis connected');
+  } catch (err) {
+    console.warn('Redis connection failed — continuing without cache:', err.message);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`ParrotBack proxy server running on http://localhost:${PORT}`);
+  });
+}
+
+// Export app for testing
+export { app };
+
+// Only start the server when run directly (not when imported by tests)
+if (process.env.NODE_ENV !== 'test') {
+  startServer();
+}

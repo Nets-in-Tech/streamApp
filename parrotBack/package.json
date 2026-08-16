@@ -1,15 +1,30 @@
 {
   "name": "parrotback",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "TMDB proxy backend with Redis caching",
+  "main": "server.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/api.test.js"
   },
-  "keywords": [],
+  "keywords": [
+    "tmdb",
+    "express",
+    "redis",
+    "proxy"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "express": "^5.2.1"
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "redis": "^4.7.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
   }
 }
