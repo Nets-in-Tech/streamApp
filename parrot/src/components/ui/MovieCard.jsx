@@ -1,12 +1,27 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
-const MovieCard = ({ title, posterUrl, rating }) => {
+const MovieCard = ({ id, title, posterUrl, rating, onClick }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else if (id) {
+      navigate(`/movie/${id}`);
+    }
+  };
+
   return (
-    <div className="relative rounded-lg overflow-hidden bg-gray-900 shadow-md group cursor-pointer border border-gray-800">
-      <div className="relative aspect-[2/3] w-full">
+    <div
+      onClick={handleClick}
+      className="relative rounded-lg overflow-hidden bg-gray-900 shadow-md group cursor-pointer border border-gray-800 hover:border-red-600/50 transition-all duration-300 hover:shadow-xl hover:shadow-red-950/20"
+    >
+      <div className="relative aspect-[2/3] w-full bg-gray-950">
         <img
           src={posterUrl}
           alt={title}
+          loading="lazy"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
         {rating !== undefined && (
@@ -16,7 +31,9 @@ const MovieCard = ({ title, posterUrl, rating }) => {
         )}
       </div>
       <div className="p-3 bg-gray-900">
-        <h3 className="text-white font-semibold text-sm truncate">{title}</h3>
+        <h3 className="text-white font-semibold text-sm truncate group-hover:text-red-400 transition-colors">
+          {title}
+        </h3>
       </div>
     </div>
   );
