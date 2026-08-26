@@ -16,7 +16,7 @@ const CACHE_TTL = 60 * 60; // 1 hour in seconds
 // ============================================================
 // Redis client setup
 // ============================================================
-const redisClient = createClient({ url: REDIS_URL });
+const redisClient = createClient({ url: REDIS_URL, keyPrefix: 'parrotstream:' });
 
 redisClient.on('error', (err) => {
   console.error('Redis error:', err.message);
@@ -274,10 +274,10 @@ app.get(['/api/movie/:id', '/api/tv/:id'], async (req, res, next) => {
         tagline: item.tagline,
         trailer: trailerObj
           ? {
-              key: trailerObj.key,
-              name: trailerObj.name,
-              site: trailerObj.site,
-            }
+            key: trailerObj.key,
+            name: trailerObj.name,
+            site: trailerObj.site,
+          }
           : null,
       };
     });
@@ -406,10 +406,10 @@ async function startServer() {
   });
 }
 
-// Export app for testing
-export { app };
-
-// Only start the server when run directly (not when imported by tests)
-if (process.env.NODE_ENV !== 'test') {
+// ONLY call app.listen() if running locally (NOT on Vercel and NOT in tests)
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   startServer();
 }
+
+// Export the app (Works for both Vercel serverless & testing)
+export default app;
