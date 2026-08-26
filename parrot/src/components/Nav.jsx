@@ -1,11 +1,18 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import ContainerDiv from './ui/ContainerDiv';
 import Button from './ui/Button';
 import Search from './Search';
 import GenreButton from './GenreButton';
 
 const Nav = ({ activeType = 'movie', onTypeChange }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleFilterClick = () => {
+    navigate(`/filter/${activeType}`);
+  };
+
   return (
     <ContainerDiv variant="nav" className="px-6 flex items-center justify-between border-b border-gray-800">
       <div className="flex items-center gap-6 md:gap-8">
@@ -38,7 +45,16 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
             <Button className="opacity-70 text-xs">Latest</Button>
             {/* Replaced Categories with GenreButton */}
             <GenreButton />
-            <Button className="opacity-70 text-xs">Filter</Button>
+            <Button
+              onClick={handleFilterClick}
+              className={`text-xs transition-colors ${
+                location.pathname.startsWith('/filter')
+                  ? 'font-bold text-red-500 underline underline-offset-4'
+                  : 'opacity-70 hover:opacity-100'
+              }`}
+            >
+              Filter
+            </Button>
           </div>
         </div>
       </div>

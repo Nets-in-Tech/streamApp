@@ -1,61 +1,98 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import MovieCard from '../components/ui/MovieCard';
-
-const GENRE_MAP = {
-  28: 'Action',
-  12: 'Adventure',
-  16: 'Animation',
-  35: 'Comedy',
-  80: 'Crime',
-  99: 'Documentary',
-  18: 'Drama',
-  10751: 'Family',
-  14: 'Fantasy',
-  36: 'History',
-  27: 'Horror',
-  10402: 'Music',
-  9648: 'Mystery',
-  10749: 'Romance',
-  878: 'Sci-Fi',
-  53: 'Thriller',
-};
+import { useParams, useSearchParams, useLocation, useNavigate } from 'react-router-dom';
+import MovieGrid from '../components/MovieGrid';
+import { GENRE_MAP } from '../constants/genres';
 
 const DiscoverRoute = () => {
   const { mediaType = 'movie', page = '1', genreId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [items, setItems] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+
+  // Extract effective parameters from path params OR query params
+  const effectiveMediaType = mediaType || 'movie';
+  const effectiveGenre = genreId || searchParams.get('genre') || '';
+  const effectivePage = parseInt(searchParams.get('page') || page || '1', 10);
+  const effectiveYear = searchParams.get('year') || '';
+  const effectiveRating = searchParams.get('rating') || '';
+  const effectiveSortBy = searchParams.get('sort_by') || 'popularity.desc';
 
   useEffect(() => {
     const fetchMedia = async () => {
       setLoading(true);
       try {
         const queryParams = new URLSearchParams();
-        queryParams.set('page', page);
-        if (genreId) {
-          queryParams.set('genre', genreId);
+        queryParams.set('page', effectivePage.toString());
+
+        if (effectiveGenre) {
+          queryParams.set('genre', effectiveGenre);
+        }
+        if (effectiveYear) {
+          queryParams.set('year', effectiveYear);
+        }
+        if (effectiveRating) {
+          queryParams.set('rating', effectiveRating);
+        }
+        if (effectiveSortBy) {
+          queryParams.set('sort_by', effectiveSortBy);
         }
 
-        const res = await fetch(`/api/discover/${mediaType}?${queryParams.toString()}`);
+        const res = await fetch(`/api/discover/${effectiveMediaType}?${queryParams.toString()}`);
+        if (!res.ok) {
+          throw new Error(`Discover API returned status ${res.status}`);
+        }
         const data = await res.json();
         setItems(data.results || []);
+        setTotalPages(Math.min(data.total_pages || 500, 500));
       } catch (error) {
         console.error('Error fetching discover data:', error);
+        setItems([]);
       } finally {
         setLoading(false);
       }
     };
 
     fetchMedia();
-  }, [mediaType, page, genreId]);
+  }, [
+    effectiveMediaType,
+    effectiveGenre,
+    effectivePage,
+    effectiveYear,
+    effectiveRating,
+    effectiveSortBy,
+  ]);
 
-  const genreName = genreId ? GENRE_MAP[Number(genreId)] : null;
-  const sectionTitle = genreName
-    ? `Discover ${genreName} Movies`
-    : `Discover ${mediaType === 'tv' ? 'TV Shows' : 'Movies'}`;
+  const handlePageChange = (newPage) => {
+    const isFilterView = location.pathname.startsWith('/filter') || searchParams.toString().length > 0;
+
+    if (isFilterView) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set('page', newPage.toString());
+      setSearchParams(nextParams);
+    } else if (genreId) {
+      navigate(`/genre/${genreId}/${newPage}`);
+    } else {
+      navigate(`/discover/${effectiveMediaType}/${newPage}`);
+    }
+  };
+
+  const genreName = effectiveGenre ? GENRE_MAP[Number(effectiveGenre)] : null;
+  let sectionTitle = `Discover ${effectiveMediaType === 'tv' ? 'TV Shows' : 'Movies'}`;
+
+  if (genreName && effectiveYear) {
+    sectionTitle = `${genreName} Movies (${effectiveYear})`;
+  } else if (genreName) {
+    sectionTitle = `Discover ${genreName} ${effectiveMediaType === 'tv' ? 'Shows' : 'Movies'}`;
+  } else if (location.pathname.startsWith('/filter') || searchParams.toString().length > 0) {
+    sectionTitle = `Filtered ${effectiveMediaType === 'tv' ? 'TV Shows' : 'Movies'}`;
+  }
 
   return (
-    <div>
+    <div className="w-full">
       <div className="mb-6">
         <h2 className="text-2xl font-bold capitalize text-white tracking-wide border-l-4 border-red-600 pl-3">
           {sectionTitle}
@@ -63,23 +100,17 @@ const DiscoverRoute = () => {
       </div>
 
       {loading ? (
-        <div className="text-center py-20 text-gray-400">Loading catalog...</div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {items.map((item) => (
-            <MovieCard
-              key={item.id}
-              id={item.id}
-              title={item.title || item.name}
-              posterUrl={
-                item.poster_path
-                  ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-                  : 'https://via.placeholder.com/500x750?text=No+Image'
-              }
-              rating={item.vote_average}
-            />
-          ))}
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <div className="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin" />
+          <p className="text-gray-400 text-sm">Loading catalog...</p>
         </div>
+      ) : (
+        <MovieGrid
+          movies={items}
+          currentPage={effectivePage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
       )}
     </div>
   );
