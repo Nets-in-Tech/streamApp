@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import { createClient } from 'redis';
 import axios from 'axios';
+import { fileURLToPath } from 'url';
+import path from 'path';
 
 // ============================================================
 // Configuration
@@ -454,8 +456,12 @@ async function startServer() {
   });
 }
 
-// ONLY call app.listen() if running locally (NOT on Vercel and NOT in tests)
-if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
+// ONLY start server if called directly via CLI (e.g. `node server.js`), never when imported by Vercel or tests
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+
+if (isDirectRun && !process.env.VERCEL) {
   startServer();
 }
 
