@@ -412,4 +412,6 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
 }
 
 // Export the app (Works for both Vercel serverless & testing)
-export default app;
+export default function handler(req, res) {
+  return app(req, res);
+}
