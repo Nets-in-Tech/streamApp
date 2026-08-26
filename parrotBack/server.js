@@ -196,6 +196,123 @@ app.get('/api/search', async (req, res, next) => {
 });
 
 // ============================================================
+// API 4: Movie Detail (with trailer video)
+// ============================================================
+app.get('/api/movie/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!id || isNaN(Number(id))) {
+      return res.status(400).json({ error: 'Valid movie ID is required' });
+    }
+
+    const cacheKey = `movie:detail:${id}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const response = await tmdb.get(`/movie/${id}`, {
+        params: { append_to_response: 'videos' },
+      });
+      const movie = response.data;
+
+      // Find YouTube trailer if available
+      const videos = movie.videos?.results || [];
+      const trailerObj =
+        videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ||
+        videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ||
+        videos.find((v) => v.site === 'YouTube') ||
+        null;
+
+      return {
+        id: movie.id,
+        title: movie.title || movie.original_title,
+        overview: movie.overview,
+        release_date: movie.release_date,
+        year: movie.release_date ? movie.release_date.split('-')[0] : '',
+        genres: movie.genres || [],
+        runtime: movie.runtime,
+        vote_average: movie.vote_average,
+        vote_count: movie.vote_count,
+        backdrop_path: movie.backdrop_path,
+        poster_path: movie.poster_path,
+        tagline: movie.tagline,
+        trailer: trailerObj
+          ? {
+              key: trailerObj.key,
+              name: trailerObj.name,
+              site: trailerObj.site,
+            }
+          : null,
+      };
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
+// API 5: Movie Cast / Credits
+// ============================================================
+app.get('/api/movie/:id/credits', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!id || isNaN(Number(id))) {
+      return res.status(400).json({ error: 'Valid movie ID is required' });
+    }
+
+    const cacheKey = `movie:credits:${id}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const response = await tmdb.get(`/movie/${id}/credits`);
+      const cast = (response.data.cast || []).slice(0, 20).map((actor) => ({
+        id: actor.id,
+        name: actor.name,
+        character: actor.character,
+        profile_path: actor.profile_path,
+      }));
+
+      return { id: Number(id), cast };
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
+// API 6: Movie Recommendations
+// ============================================================
+app.get('/api/movie/:id/recommendations', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!id || isNaN(Number(id))) {
+      return res.status(400).json({ error: 'Valid movie ID is required' });
+    }
+
+    const cacheKey = `movie:recommendations:${id}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const response = await tmdb.get(`/movie/${id}/recommendations`);
+      const results = (response.data.results || []).map((m) => ({
+        id: m.id,
+        title: m.title || m.name,
+        poster_path: m.poster_path,
+        backdrop_path: m.backdrop_path,
+        vote_average: m.vote_average,
+        release_date: m.release_date,
+      }));
+
+      return { id: Number(id), results };
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
 // Health check endpoint
 // ============================================================
 app.get('/api/health', (req, res) => {
