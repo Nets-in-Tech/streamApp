@@ -2,8 +2,27 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import MovieCard from '../components/ui/MovieCard';
 
+const GENRE_MAP = {
+  28: 'Action',
+  12: 'Adventure',
+  16: 'Animation',
+  35: 'Comedy',
+  80: 'Crime',
+  99: 'Documentary',
+  18: 'Drama',
+  10751: 'Family',
+  14: 'Fantasy',
+  36: 'History',
+  27: 'Horror',
+  10402: 'Music',
+  9648: 'Mystery',
+  10749: 'Romance',
+  878: 'Sci-Fi',
+  53: 'Thriller',
+};
+
 const DiscoverRoute = () => {
-  const { mediaType = 'movie', page = '1' } = useParams();
+  const { mediaType = 'movie', page = '1', genreId } = useParams();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -11,7 +30,13 @@ const DiscoverRoute = () => {
     const fetchMedia = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/discover/${mediaType}?page=${page}`);
+        const queryParams = new URLSearchParams();
+        queryParams.set('page', page);
+        if (genreId) {
+          queryParams.set('genre', genreId);
+        }
+
+        const res = await fetch(`/api/discover/${mediaType}?${queryParams.toString()}`);
         const data = await res.json();
         setItems(data.results || []);
       } catch (error) {
@@ -22,13 +47,18 @@ const DiscoverRoute = () => {
     };
 
     fetchMedia();
-  }, [mediaType, page]);
+  }, [mediaType, page, genreId]);
+
+  const genreName = genreId ? GENRE_MAP[Number(genreId)] : null;
+  const sectionTitle = genreName
+    ? `Discover ${genreName} Movies`
+    : `Discover ${mediaType === 'tv' ? 'TV Shows' : 'Movies'}`;
 
   return (
     <div>
       <div className="mb-6">
         <h2 className="text-2xl font-bold capitalize text-white tracking-wide border-l-4 border-red-600 pl-3">
-          Discover {mediaType === 'tv' ? 'TV Shows' : 'Movies'}
+          {sectionTitle}
         </h2>
       </div>
 
@@ -39,6 +69,7 @@ const DiscoverRoute = () => {
           {items.map((item) => (
             <MovieCard
               key={item.id}
+              id={item.id}
               title={item.title || item.name}
               posterUrl={
                 item.poster_path

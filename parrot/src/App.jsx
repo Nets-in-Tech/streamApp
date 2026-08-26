@@ -1,20 +1,29 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
+import HeroLayout from './components/HeroLayout';
 import DiscoverRoute from './routes/DiscoverRoute';
+import MovieDetailRoute from './routes/movieDetail/MovieDetailRoute';
 
 function App() {
   return (
     <Router>
       <Routes>
-        {/* Parent Layout wrapper route */}
+        {/* Parent Layout wrapper route - permanent for all pages */}
         <Route path="/" element={<Layout />}>
           {/* Default redirect to movie discover */}
           <Route index element={<Navigate to="/discover/movie/1" replace />} />
-          
-          {/* Dynamic page route rendered inside Layout's <Outlet /> */}
-          <Route path="discover/:mediaType/:page" element={<DiscoverRoute />} />
-          
+
+          {/* Routes wrapped with HeroLayout (Hero + Outlet + Pagination) */}
+          <Route element={<HeroLayout />}>
+            <Route path="discover/:mediaType/:page" element={<DiscoverRoute />} />
+            <Route path="genre/:genreId" element={<DiscoverRoute />} />
+            <Route path="genre/:genreId/:page" element={<DiscoverRoute />} />
+          </Route>
+
+          {/* Movie Detail & Streaming Route (dynamic route with :id path param, no HeroLayout) */}
+          <Route path="movie/:id" element={<MovieDetailRoute />} />
+
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/discover/movie/1" replace />} />
         </Route>
