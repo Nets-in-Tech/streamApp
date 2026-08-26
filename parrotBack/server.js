@@ -16,11 +16,54 @@ const CACHE_TTL = 60 * 60; // 1 hour in seconds
 // ============================================================
 // Redis client setup
 // ============================================================
-const redisClient = createClient({ url: REDIS_URL, keyPrefix: 'parrotstream:' });
+const redisClient = createClient({
+  url: REDIS_URL,
+  socket: {
+    connectTimeout: 5000,
+    reconnectStrategy: (retries) => {
+      if (retries > 3) {
+        return new Error('Redis max reconnection retries reached');
+      }
+      return Math.min(retries * 500, 2000);
+    },
+  },
+});
 
 redisClient.on('error', (err) => {
-  console.error('Redis error:', err.message);
+  const errMsg =
+    err?.message ||
+    (err?.errors && err.errors.map((e) => e.message || e.code).join(', ')) ||
+    err?.code ||
+    String(err);
+  console.error('Redis error:', errMsg);
 });
+
+let redisConnectPromise = null;
+
+async function ensureRedisConnected() {
+  if (redisClient.isOpen) return true;
+  if (!redisConnectPromise) {
+    redisConnectPromise = redisClient
+      .connect()
+      .then(() => {
+        console.log('Redis connected');
+        return true;
+      })
+      .catch((err) => {
+        const errMsg =
+          err?.message ||
+          (err?.errors && err.errors.map((e) => e.message || e.code).join(', ')) ||
+          err?.code ||
+          String(err);
+        console.warn('Redis connection failed — continuing without cache:', errMsg);
+        return false;
+      })
+      .finally(() => {
+        redisConnectPromise = null;
+      });
+  }
+  return redisConnectPromise;
+}
 
 // ============================================================
 // Express app
@@ -41,22 +84,32 @@ const tmdb = axios.create({
 // Cache helper
 // ============================================================
 async function getOrSetCache(key, fetchFn, ttl = CACHE_TTL) {
-  try {
-    const cached = await redisClient.get(key);
-    if (cached) {
-      return { data: JSON.parse(cached), fromCache: true };
+  const fullKey = `parrotstream:${key}`;
+
+  // In production / serverless, connect lazily if not already open
+  if (process.env.NODE_ENV !== 'test' && !redisClient.isOpen) {
+    await ensureRedisConnected();
+  }
+
+  if (redisClient.isOpen) {
+    try {
+      const cached = await redisClient.get(fullKey);
+      if (cached) {
+        return { data: JSON.parse(cached), fromCache: true };
+      }
+    } catch (err) {
+      console.warn('Cache read failed, fetching fresh data:', err.message || err);
     }
-  } catch (err) {
-    // Redis is unavailable — fall through to fetching fresh data
-    console.warn('Cache read failed, fetching fresh data:', err.message);
   }
 
   const data = await fetchFn();
 
-  try {
-    await redisClient.set(key, JSON.stringify(data), { EX: ttl });
-  } catch (err) {
-    console.warn('Cache write failed:', err.message);
+  if (redisClient.isOpen) {
+    try {
+      await redisClient.set(fullKey, JSON.stringify(data), { EX: ttl });
+    } catch (err) {
+      console.warn('Cache write failed:', err.message || err);
+    }
   }
 
   return { data, fromCache: false };
@@ -391,15 +444,10 @@ app.use((err, req, res, next) => {
 });
 
 // ============================================================
-// Start server
+// Start server (Local / Non-serverless)
 // ============================================================
 async function startServer() {
-  try {
-    await redisClient.connect();
-    console.log('Redis connected');
-  } catch (err) {
-    console.warn('Redis connection failed — continuing without cache:', err.message);
-  }
+  await ensureRedisConnected();
 
   app.listen(PORT, () => {
     console.log(`ParrotBack proxy server running on http://localhost:${PORT}`);
@@ -411,7 +459,6 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   startServer();
 }
 
-// Export the app (Works for both Vercel serverless & testing)
-export default function handler(req, res) {
-  return app(req, res);
-}
+// Export named for tests, default for Vercel serverless
+export { app, redisClient };
+export default app;
