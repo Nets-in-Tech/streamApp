@@ -1,30 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from './ui/Button';
-
-const GENRES = [
-  { id: 28, name: 'Action' },
-  { id: 12, name: 'Adventure' },
-  { id: 16, name: 'Animation' },
-  { id: 35, name: 'Comedy' },
-  { id: 80, name: 'Crime' },
-  { id: 99, name: 'Documentary' },
-  { id: 18, name: 'Drama' },
-  { id: 10751, name: 'Family' },
-  { id: 14, name: 'Fantasy' },
-  { id: 36, name: 'History' },
-  { id: 27, name: 'Horror' },
-  { id: 10402, name: 'Music' },
-  { id: 9648, name: 'Mystery' },
-  { id: 10749, name: 'Romance' },
-  { id: 878, name: 'Sci-Fi' },
-  { id: 53, name: 'Thriller' },
-];
+import { GENRES } from '../constants/genres';
+import { useMediaType } from '../context/useMediaType';
 
 const GenreButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
+  const { activeType } = useMediaType();
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -38,14 +22,14 @@ const GenreButton = () => {
 
   const handleSelectGenre = (id) => {
     setIsOpen(false);
-    navigate(`/genre/${id}`);
+    navigate(`/genre/${activeType}/${id}/1`);
   };
 
   return (
     <div className="relative inline-block" ref={dropdownRef}>
       <Button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="opacity-70 text-xs flex items-center gap-1"
+        className="opacity-70 text-xs flex items-center gap-1 hover:opacity-100 transition-opacity"
       >
         <span>Genres</span>
         <span className="text-[10px]">▼</span>

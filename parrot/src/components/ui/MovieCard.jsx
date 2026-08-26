@@ -1,14 +1,17 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useMediaType } from '../../context/useMediaType';
 
-const MovieCard = ({ id, title, posterUrl, rating, onClick }) => {
+const MovieCard = ({ id, title, posterUrl, rating, onClick, mediaType }) => {
   const navigate = useNavigate();
+  const { activeType } = useMediaType();
 
   const handleClick = () => {
     if (onClick) {
       onClick();
     } else if (id) {
-      navigate(`/movie/${id}`);
+      const type = mediaType || activeType || 'movie';
+      navigate(`/${type}/${id}`);
     }
   };
 

@@ -17,7 +17,16 @@ export const GENRES = [
   { id: 53, name: 'Thriller' },
 ];
 
-export const GENRE_MAP = GENRES.reduce((acc, genre) => {
-  acc[genre.id] = genre.name;
-  return acc;
-}, {});
+export const GENRE_MAP = {
+  ...GENRES.reduce((acc, genre) => {
+    acc[genre.id] = genre.name;
+    return acc;
+  }, {}),
+  10759: 'Action & Adventure',
+  10765: 'Sci-Fi & Fantasy',
+  10762: 'Kids',
+  10764: 'Reality',
+  10766: 'Soap',
+  10767: 'Talk',
+  10768: 'War & Politics',
+};

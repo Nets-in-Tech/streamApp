@@ -2,19 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams, useLocation, useNavigate } from 'react-router-dom';
 import MovieGrid from '../components/MovieGrid';
 import { GENRE_MAP } from '../constants/genres';
+import { useMediaType } from '../context/useMediaType';
 
 const DiscoverRoute = () => {
-  const { mediaType = 'movie', page = '1', genreId } = useParams();
+  const { mediaType, page = '1', genreId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { activeType } = useMediaType();
 
   const [items, setItems] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // Extract effective parameters from path params OR query params
-  const effectiveMediaType = mediaType || 'movie';
+  // Extract effective parameters from path params OR context OR query params
+  const effectiveMediaType = mediaType || activeType || 'movie';
   const effectiveGenre = genreId || searchParams.get('genre') || '';
   const effectivePage = parseInt(searchParams.get('page') || page || '1', 10);
   const effectiveYear = searchParams.get('year') || '';
@@ -74,7 +76,7 @@ const DiscoverRoute = () => {
       nextParams.set('page', newPage.toString());
       setSearchParams(nextParams);
     } else if (genreId) {
-      navigate(`/genre/${genreId}/${newPage}`);
+      navigate(`/genre/${effectiveMediaType}/${genreId}/${newPage}`);
     } else {
       navigate(`/discover/${effectiveMediaType}/${newPage}`);
     }
@@ -110,6 +112,7 @@ const DiscoverRoute = () => {
           currentPage={effectivePage}
           totalPages={totalPages}
           onPageChange={handlePageChange}
+          mediaType={effectiveMediaType}
         />
       )}
     </div>

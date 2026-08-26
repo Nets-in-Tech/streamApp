@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, useLocation, useParams } from 'react-router-dom';
 import { GENRE_MAP } from '../../../constants/genres';
+import { useMediaType } from '../../../context/useMediaType';
 
 const SORT_OPTIONS = [
   { value: 'popularity.desc', label: 'Popularity (High to Low)' },
@@ -26,7 +27,10 @@ const FilterForm = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { mediaType = 'movie' } = useParams();
+  const { mediaType: paramMediaType } = useParams();
+  const { activeType } = useMediaType();
+
+  const currentMediaType = paramMediaType || activeType || 'movie';
 
   const [genre, setGenre] = useState('');
   const [year, setYear] = useState('');
@@ -78,7 +82,7 @@ const FilterForm = () => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
-            <span className="text-red-500">⚡</span> Filter {mediaType === 'tv' ? 'TV Shows' : 'Movies'}
+            <span className="text-red-500">⚡</span> Filter {currentMediaType === 'tv' ? 'TV Shows' : 'Movies'}
           </h2>
           <p className="text-xs md:text-sm text-gray-400 mt-1">
             Customize genre, year, rating, and sort order to find exactly what to watch.

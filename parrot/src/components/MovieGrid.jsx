@@ -7,6 +7,7 @@ const MovieGrid = ({
   currentPage = 1,
   totalPages = 1,
   onPageChange,
+  mediaType,
 }) => {
   return (
     <div className="w-full">
@@ -28,6 +29,7 @@ const MovieGrid = ({
                   : 'https://via.placeholder.com/500x750?text=No+Image'
               }
               rating={item.vote_average}
+              mediaType={item.media_type || mediaType}
             />
           ))}
         </div>

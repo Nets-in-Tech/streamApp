@@ -101,15 +101,26 @@ app.get('/api/discover/:mediaType', async (req, res, next) => {
     if (genre) params.with_genres = genre;
     if (rating) params['vote_average.gte'] = Number(rating);
 
-    // For TV use first_air_date_year instead of year
-    if (mediaType === 'tv' && year) {
-      delete params.year;
-      params.first_air_date_year = year;
+    // For TV use first_air_date_year instead of year, and map movie genres to TV equivalents
+    if (mediaType === 'tv') {
+      if (year) {
+        delete params.year;
+        params.first_air_date_year = year;
+      }
+      if (genre === '28' || genre === '12') {
+        params.with_genres = '10759'; // Action & Adventure
+      } else if (genre === '878' || genre === '14') {
+        params.with_genres = '10765'; // Sci-Fi & Fantasy
+      }
     }
 
-    // Build a unique cache key from media type + all relevant query params
+    // Build a unique cache key from media type + all relevant normalized query params
     const cacheKey = `discover:${mediaType}:${JSON.stringify({
-      year, genre, rating, page, sort_by,
+      year: params.first_air_date_year || year,
+      genre: params.with_genres || genre,
+      rating,
+      page,
+      sort_by,
     })}`;
 
     const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
@@ -196,44 +207,48 @@ app.get('/api/search', async (req, res, next) => {
 });
 
 // ============================================================
-// API 4: Movie Detail (with trailer video)
+// API 4: Movie & TV Show Detail (with trailer video)
 // ============================================================
-app.get('/api/movie/:id', async (req, res, next) => {
+app.get(['/api/movie/:id', '/api/tv/:id'], async (req, res, next) => {
   try {
     const { id } = req.params;
+    const mediaType = req.path.startsWith('/api/tv') ? 'tv' : 'movie';
     if (!id || isNaN(Number(id))) {
-      return res.status(400).json({ error: 'Valid movie ID is required' });
+      return res.status(400).json({ error: 'Valid ID is required' });
     }
 
-    const cacheKey = `movie:detail:${id}`;
+    const cacheKey = `${mediaType}:detail:${id}`;
 
     const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
-      const response = await tmdb.get(`/movie/${id}`, {
+      const response = await tmdb.get(`/${mediaType}/${id}`, {
         params: { append_to_response: 'videos' },
       });
-      const movie = response.data;
+      const item = response.data;
 
       // Find YouTube trailer if available
-      const videos = movie.videos?.results || [];
+      const videos = item.videos?.results || [];
       const trailerObj =
         videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ||
         videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ||
         videos.find((v) => v.site === 'YouTube') ||
         null;
 
+      const releaseDate = item.release_date || item.first_air_date || '';
+
       return {
-        id: movie.id,
-        title: movie.title || movie.original_title,
-        overview: movie.overview,
-        release_date: movie.release_date,
-        year: movie.release_date ? movie.release_date.split('-')[0] : '',
-        genres: movie.genres || [],
-        runtime: movie.runtime,
-        vote_average: movie.vote_average,
-        vote_count: movie.vote_count,
-        backdrop_path: movie.backdrop_path,
-        poster_path: movie.poster_path,
-        tagline: movie.tagline,
+        id: item.id,
+        media_type: mediaType,
+        title: item.title || item.name || item.original_title || item.original_name,
+        overview: item.overview,
+        release_date: releaseDate,
+        year: releaseDate ? releaseDate.split('-')[0] : '',
+        genres: item.genres || [],
+        runtime: item.runtime || (item.episode_run_time && item.episode_run_time[0]) || null,
+        vote_average: item.vote_average,
+        vote_count: item.vote_count,
+        backdrop_path: item.backdrop_path,
+        poster_path: item.poster_path,
+        tagline: item.tagline,
         trailer: trailerObj
           ? {
               key: trailerObj.key,
@@ -251,19 +266,20 @@ app.get('/api/movie/:id', async (req, res, next) => {
 });
 
 // ============================================================
-// API 5: Movie Cast / Credits
+// API 5: Movie & TV Cast / Credits
 // ============================================================
-app.get('/api/movie/:id/credits', async (req, res, next) => {
+app.get(['/api/movie/:id/credits', '/api/tv/:id/credits'], async (req, res, next) => {
   try {
     const { id } = req.params;
+    const mediaType = req.path.startsWith('/api/tv') ? 'tv' : 'movie';
     if (!id || isNaN(Number(id))) {
-      return res.status(400).json({ error: 'Valid movie ID is required' });
+      return res.status(400).json({ error: 'Valid ID is required' });
     }
 
-    const cacheKey = `movie:credits:${id}`;
+    const cacheKey = `${mediaType}:credits:${id}`;
 
     const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
-      const response = await tmdb.get(`/movie/${id}/credits`);
+      const response = await tmdb.get(`/${mediaType}/${id}/credits`);
       const cast = (response.data.cast || []).slice(0, 20).map((actor) => ({
         id: actor.id,
         name: actor.name,
@@ -281,26 +297,28 @@ app.get('/api/movie/:id/credits', async (req, res, next) => {
 });
 
 // ============================================================
-// API 6: Movie Recommendations
+// API 6: Movie & TV Recommendations
 // ============================================================
-app.get('/api/movie/:id/recommendations', async (req, res, next) => {
+app.get(['/api/movie/:id/recommendations', '/api/tv/:id/recommendations'], async (req, res, next) => {
   try {
     const { id } = req.params;
+    const mediaType = req.path.startsWith('/api/tv') ? 'tv' : 'movie';
     if (!id || isNaN(Number(id))) {
-      return res.status(400).json({ error: 'Valid movie ID is required' });
+      return res.status(400).json({ error: 'Valid ID is required' });
     }
 
-    const cacheKey = `movie:recommendations:${id}`;
+    const cacheKey = `${mediaType}:recommendations:${id}`;
 
     const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
-      const response = await tmdb.get(`/movie/${id}/recommendations`);
+      const response = await tmdb.get(`/${mediaType}/${id}/recommendations`);
       const results = (response.data.results || []).map((m) => ({
         id: m.id,
         title: m.title || m.name,
         poster_path: m.poster_path,
         backdrop_path: m.backdrop_path,
         vote_average: m.vote_average,
-        release_date: m.release_date,
+        release_date: m.release_date || m.first_air_date,
+        media_type: mediaType,
       }));
 
       return { id: Number(id), results };
