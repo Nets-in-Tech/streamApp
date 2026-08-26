@@ -163,6 +163,29 @@ app.get('/api/trending/:mediaType', async (req, res, next) => {
 });
 
 // ============================================================
+// API: Latest movies / tv shows (now playing in cinemas / on the air)
+// ============================================================
+app.get('/api/latest/:mediaType', async (req, res, next) => {
+  try {
+    const { mediaType } = req.params;
+    if (!validateMediaType(mediaType, res)) return;
+
+    const page = req.query.page ? Number(req.query.page) : 1;
+    const cacheKey = `latest:${mediaType}:${page}`;
+
+    const { data, fromCache } = await getOrSetCache(cacheKey, async () => {
+      const endpoint = mediaType === 'tv' ? '/tv/on_the_air' : '/movie/now_playing';
+      const response = await tmdb.get(endpoint, { params: { page } });
+      return response.data;
+    });
+
+    res.json({ fromCache, ...data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ============================================================
 // API 3: Search movies and tv shows (not based on user choice)
 // Returns both movies and tv shows combined
 // ============================================================

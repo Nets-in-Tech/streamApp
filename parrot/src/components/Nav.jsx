@@ -13,6 +13,10 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
     navigate(`/filter/${activeType}`);
   };
 
+  const handleLatestClick = () => {
+    navigate(`/latest/${activeType}/1`);
+  };
+
   return (
     <ContainerDiv variant="nav" className="px-6 flex items-center justify-between border-b border-gray-800">
       <div className="flex items-center gap-6 md:gap-8">
@@ -42,7 +46,16 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
           </div>
 
           <div className="flex items-center gap-4 text-xs">
-            <Button className="opacity-70 text-xs">Latest</Button>
+            <Button
+              onClick={handleLatestClick}
+              className={`text-xs transition-colors ${
+                location.pathname.startsWith('/latest')
+                  ? 'font-bold text-red-500 underline underline-offset-4'
+                  : 'opacity-70 hover:opacity-100'
+              }`}
+            >
+              Latest
+            </Button>
             {/* Replaced Categories with GenreButton */}
             <GenreButton />
             <Button

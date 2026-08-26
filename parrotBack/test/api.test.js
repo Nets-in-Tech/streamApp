@@ -62,6 +62,18 @@ test('trending with invalid time window returns 400', async () => {
   assert.equal(res.status, 400);
 });
 
+test('latest movie returns results', async () => {
+  const res = await request(server).get('/api/latest/movie').query({ page: 1 });
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.body.results));
+});
+
+test('latest tv returns results', async () => {
+  const res = await request(server).get('/api/latest/tv').query({ page: 1 });
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.body.results));
+});
+
 test('search without q returns 400', async () => {
   const res = await request(server).get('/api/search');
   assert.equal(res.status, 400);

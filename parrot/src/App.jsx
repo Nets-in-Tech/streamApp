@@ -5,6 +5,7 @@ import HeroLayout from './components/HeroLayout';
 import DiscoverRoute from './routes/DiscoverRoute';
 import MovieDetailRoute from './routes/movieDetail/MovieDetailRoute';
 import FilterRoute from './routes/filter/FilterRoute';
+import LatestRoute from './routes/LatestRoute';
 import { MediaTypeProvider } from './context/MediaTypeContext';
 
 function App() {
@@ -24,6 +25,9 @@ function App() {
               <Route path="genre/:genreId/:page" element={<DiscoverRoute />} />
               <Route path="genre/:mediaType/:genreId" element={<DiscoverRoute />} />
               <Route path="genre/:mediaType/:genreId/:page" element={<DiscoverRoute />} />
+              <Route path="latest/:mediaType/:page" element={<LatestRoute />} />
+              <Route path="latest/:mediaType" element={<LatestRoute />} />
+              <Route path="latest" element={<LatestRoute />} />
             </Route>
 
             {/* Filter Route (under Layout, but not within HeroLayout, with dynamic URL) */}
