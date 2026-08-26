@@ -1,14 +1,22 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import ContainerDiv from './ui/ContainerDiv';
 import Button from './ui/Button';
+import Search from './Search';
+import GenreButton from './GenreButton';
 
 const Nav = ({ activeType = 'movie', onTypeChange }) => {
   return (
     <ContainerDiv variant="nav" className="px-6 flex items-center justify-between border-b border-gray-800">
-      <div className="flex items-center gap-8">
-        <span className="text-red-600 font-black text-2xl tracking-wider cursor-pointer">
+      <div className="flex items-center gap-6 md:gap-8">
+        <Link to="/" className="text-red-600 font-black text-2xl tracking-wider cursor-pointer select-none hover:opacity-90 transition-opacity">
           parrotStream
-        </span>
+        </Link>
+
+        {/* Search component vertically aligned inside the navbar */}
+        <div className="flex items-center">
+          <Search />
+        </div>
 
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-4">
@@ -28,7 +36,8 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
 
           <div className="flex items-center gap-4 text-xs">
             <Button className="opacity-70 text-xs">Latest</Button>
-            <Button className="opacity-70 text-xs">Categories</Button>
+            {/* Replaced Categories with GenreButton */}
+            <GenreButton />
             <Button className="opacity-70 text-xs">Filter</Button>
           </div>
         </div>
