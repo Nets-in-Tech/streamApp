@@ -3,6 +3,10 @@
         {
             "source": "/api/:path*",
             "destination": "https://stream-app-steel.vercel.app/api/:path*"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
         }
     ]
 }
