@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import ScrollArrow from './ui/ScrollArrow';
 
 const fetchTrending = async (mediaType) => {
+  
   const res = await fetch(`/api/trending/${mediaType}`);
   if (!res.ok) {
     throw new Error('Failed to fetch trending content');
@@ -12,13 +13,14 @@ const fetchTrending = async (mediaType) => {
   return (data.results || []).slice(0, 6);
 };
 
-const Hero = ({ activeType = 'movie' }) => {
+const Hero = () => {
+  const { mediaType } = useParams();
   const [currentIndex, setCurrentIndex] = useState(0);
   const navigate = useNavigate();
 
   const { data: items = [], isLoading, isError } = useQuery({
-    queryKey: ['trending', activeType],
-    queryFn: () => fetchTrending(activeType),
+    queryKey: ['trending', mediaType],
+    queryFn: () => fetchTrending(mediaType),
     staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
   });
 
