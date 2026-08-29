@@ -1,21 +1,13 @@
 import React from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import ContainerDiv from './ui/ContainerDiv';
 import Button from './ui/Button';
 import Search from './Search';
 import GenreButton from './GenreButton';
 
-const Nav = ({ activeType = 'movie', onTypeChange }) => {
-  const navigate = useNavigate();
+const Nav = () => {
   const location = useLocation();
-
-  const handleFilterClick = () => {
-    navigate(`/filter/${activeType}`);
-  };
-
-  const handleLatestClick = () => {
-    navigate(`/latest/${activeType}/1`);
-  };
+  const { mediaType } = useParams();
 
   return (
     <ContainerDiv variant="nav" className="px-6 flex items-center justify-between border-b border-gray-800">
@@ -31,23 +23,27 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
 
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-4">
+            <Link to="/discover/movie/1">
             <Button
-              onClick={() => onTypeChange && onTypeChange('movie')}
-              className={activeType === 'movie' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
+              
+              className={mediaType === 'movie' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
             >
               Movies
             </Button>
+            </Link>
+            <Link to="/discover/tv/1">
             <Button
-              onClick={() => onTypeChange && onTypeChange('tv')}
-              className={activeType === 'tv' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
+              
+              className={mediaType === 'tv' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
             >
               TV Shows
             </Button>
+            </Link>
           </div>
 
           <div className="flex items-center gap-4 text-xs">
+            <Link to={`/latest/${mediaType}/1`}>
             <Button
-              onClick={handleLatestClick}
               className={`text-xs transition-colors ${
                 location.pathname.startsWith('/latest')
                   ? 'font-bold text-red-500 underline underline-offset-4'
@@ -56,10 +52,11 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
             >
               Latest
             </Button>
+            </Link>
             {/* Replaced Categories with GenreButton */}
             <GenreButton />
+            <Link to={`/filter/${mediaType}`}>
             <Button
-              onClick={handleFilterClick}
               className={`text-xs transition-colors ${
                 location.pathname.startsWith('/filter')
                   ? 'font-bold text-red-500 underline underline-offset-4'
@@ -68,6 +65,7 @@ const Nav = ({ activeType = 'movie', onTypeChange }) => {
             >
               Filter
             </Button>
+            </Link>
           </div>
         </div>
       </div>
