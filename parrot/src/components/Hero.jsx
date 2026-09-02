@@ -71,7 +71,7 @@ const Hero = () => {
         return (
           <div
             key={item.id}
-            onClick={() => navigate(`/${activeType}/${item.id}`)}
+            onClick={() => navigate(`/${mediaType}/${item.id}`)}
             className={`absolute inset-0 transition-opacity duration-500 ease-in-out cursor-pointer group ${
               isCurrent ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'
             }`}
@@ -106,7 +106,7 @@ const Hero = () => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/${activeType}/${item.id}`);
+                  navigate(`/${mediaType}/${item.id}`);
                 }}
                 className="mt-2 flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-full shadow-lg shadow-red-900/30 transition-all hover:scale-105 active:scale-95"
               >
