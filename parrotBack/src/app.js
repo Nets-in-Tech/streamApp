@@ -3,10 +3,17 @@ import cors from 'cors';
 import { redisClient } from './config/redis.js';
 import mediaRoutes from './routes/mediaRoutes.js';
 import { notFoundHandler, globalErrorHandler } from './middleware/errorHandler.js';
+import { fronturl } from './config/env.js';
 
 const app = express();
+app.disable('x-powered-by'); 
 
-app.use(cors());
+// FIX: Restrict access to your specific frontend URL
+const corsOptions = {
+  origin:  fronturl
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Routes

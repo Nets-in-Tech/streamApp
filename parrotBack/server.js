@@ -1,8 +1,8 @@
-import { fileURLToPath } from 'url';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import app from './src/app.js';
 import { PORT } from './src/config/env.js';
-import { redisClient, ensureRedisConnected } from './src/config/redis.js';
+import { ensureRedisConnected } from './src/config/redis.js';
 
 async function startServer() {
   await ensureRedisConnected();
@@ -17,8 +17,7 @@ const isDirectRun =
   path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 
 if (isDirectRun && !process.env.VERCEL) {
-  startServer();
+  await startServer();
 }
 
-export { app, redisClient };
 export default app;
