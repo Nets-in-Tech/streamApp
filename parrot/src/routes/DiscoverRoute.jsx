@@ -2,21 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams, useLocation, useNavigate } from 'react-router-dom';
 import MovieGrid from '../components/MovieGrid';
 import { GENRE_MAP } from '../constants/genres';
-import { useMediaType } from '../context/useMediaType';
 
 const DiscoverRoute = () => {
   const { mediaType, page = '1', genreId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { activeType } = useMediaType();
 
   const [items, setItems] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
   // Extract effective parameters from path params OR context OR query params
-  const effectiveMediaType = mediaType || activeType || 'movie';
+  const effectiveMediaType = mediaType || 'movie';
   const effectiveGenre = genreId || searchParams.get('genre') || '';
   const effectivePage = parseInt(searchParams.get('page') || page || '1', 10);
   const effectiveYear = searchParams.get('year') || '';
@@ -86,7 +84,7 @@ const DiscoverRoute = () => {
   let sectionTitle = `Discover ${effectiveMediaType === 'tv' ? 'TV Shows' : 'Movies'}`;
 
   if (genreName && effectiveYear) {
-    sectionTitle = `${genreName} Movies (${effectiveYear})`;
+    sectionTitle = `${genreName} ${effectiveMediaType === 'tv' ? 'TV Shows' : 'Movies'} (${effectiveYear})`;
   } else if (genreName) {
     sectionTitle = `Discover ${genreName} ${effectiveMediaType === 'tv' ? 'Shows' : 'Movies'}`;
   } else if (location.pathname.startsWith('/filter') || searchParams.toString().length > 0) {
