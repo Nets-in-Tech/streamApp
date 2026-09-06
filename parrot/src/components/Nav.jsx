@@ -10,61 +10,69 @@ const Nav = () => {
   const { mediaType } = useParams();
 
   return (
-    <ContainerDiv variant="nav" className="px-6 flex items-center justify-between border-b border-gray-800">
-      <div className="flex items-center gap-6 md:gap-8">
-        <Link to="/" className="text-red-600 font-black text-2xl tracking-wider cursor-pointer select-none hover:opacity-90 transition-opacity">
-          parrotStream
-        </Link>
+    <ContainerDiv
+      variant="nav"
+      className="px-4 sm:px-6 py-2.5 sm:py-0 flex items-center justify-between border-b border-gray-800"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 md:gap-8 w-full sm:w-auto">
+        {/* Row 1 on mobile / left side on sm+: Smaller Logo + responsive Search bar */}
+        <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-4 md:gap-8 w-full sm:w-auto sm:flex-1 sm:min-w-0">
+          <Link
+            to="/"
+            className="text-lg sm:text-2xl text-red-600 font-black tracking-wider cursor-pointer select-none hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+          >
+            parrotStream
+          </Link>
 
-        {/* Search component vertically aligned inside the navbar */}
-        <div className="flex items-center">
-          <Search />
+          {/* Search component: flexible on sm+ up to max-w-80, smaller on mobile */}
+          <div className="flex items-center flex-1 min-w-0 sm:max-w-80 justify-end sm:justify-start">
+            <Search className="w-full sm:w-80 max-w-80" />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1">
+        {/* Row 2 on mobile / right side on sm+: Collection of buttons (which is itself 2 rows) */}
+        <div className="flex flex-col gap-1 w-full sm:w-auto shrink-0 items-center">
           <div className="flex items-center gap-4">
             <Link to="/discover/movie/1">
-            <Button
-              
-              className={mediaType === 'movie' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
-            >
-              Movies
-            </Button>
+              <Button
+                className={mediaType === 'movie' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
+              >
+                Movies
+              </Button>
             </Link>
             <Link to="/discover/tv/1">
-            <Button
-              
-              className={mediaType === 'tv' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
-            >
-              TV Shows
-            </Button>
+              <Button
+                className={mediaType === 'tv' ? 'font-bold underline underline-offset-4' : 'opacity-80'}
+              >
+                TV Shows
+              </Button>
             </Link>
           </div>
 
           <div className="flex items-center gap-4 text-xs">
             <Link to={`/latest/${mediaType}/1`}>
-            <Button
-              className={`text-xs transition-colors ${
-                location.pathname.startsWith('/latest')
-                  ? 'font-bold text-red-500 underline underline-offset-4'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              Latest
-            </Button>
+              <Button
+                className={`text-xs transition-colors ${
+                  location.pathname.startsWith('/latest')
+                    ? 'font-bold text-red-500 underline underline-offset-4'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                Latest
+              </Button>
             </Link>
             {/* Replaced Categories with GenreButton */}
             <GenreButton />
             <Link to={`/filter/${mediaType}`}>
-            <Button
-              className={`text-xs transition-colors ${
-                location.pathname.startsWith('/filter')
-                  ? 'font-bold text-red-500 underline underline-offset-4'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              Filter
-            </Button>
+              <Button
+                className={`text-xs transition-colors ${
+                  location.pathname.startsWith('/filter')
+                    ? 'font-bold text-red-500 underline underline-offset-4'
+                    : 'opacity-70 hover:opacity-100'
+                }`}
+              >
+                Filter
+              </Button>
             </Link>
           </div>
         </div>

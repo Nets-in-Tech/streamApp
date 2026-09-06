@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const Search = () => {
+const Search = ({ className = '' }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [results, setResults] = useState({ movies: [], shows: [] });
@@ -67,11 +67,11 @@ const Search = () => {
   };
 
   return (
-    <div className="relative w-72 md:w-80" ref={dropdownRef}>
+    <div className={`relative w-full max-w-80 ${className}`} ref={dropdownRef}>
       <div className="relative flex items-center">
         {/* Search Icon inside the input field on the left */}
         <svg
-          className="absolute left-3 w-4 h-4 text-gray-400 pointer-events-none fill-current"
+          className="absolute left-2.5 sm:left-3 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 pointer-events-none fill-current"
           viewBox="0 0 24 24"
         >
           <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
@@ -82,18 +82,22 @@ const Search = () => {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search movies & shows..."
-          className="w-full bg-gray-900 text-white text-xs md:text-sm pl-9 pr-4 py-2 rounded-full border border-gray-700 focus:outline-none focus:border-red-600 transition-colors"
+          className="w-full bg-gray-900 text-white text-xs sm:text-sm pl-8 sm:pl-9 pr-3 sm:pr-4 py-1.5 sm:py-2 rounded-full border border-gray-700 focus:outline-none focus:border-red-600 transition-colors placeholder:text-[11px] sm:placeholder:text-xs"
         />
       </div>
 
       {/* Dropdown List */}
       {isOpen && (
         <div className="absolute left-0 right-0 mt-2 bg-gray-900 border border-gray-800 rounded-lg shadow-2xl max-h-96 overflow-y-auto z-50 divide-y divide-gray-800">
-          {loading ? (
+          {loading && (
             <div className="p-4 text-xs text-gray-400 text-center">Searching...</div>
-          ) : results.movies.length === 0 && results.shows.length === 0 ? (
+          )}
+
+          {!loading && results.movies.length === 0 && results.shows.length === 0 && (
             <div className="p-4 text-xs text-gray-400 text-center">No results found.</div>
-          ) : (
+          )} 
+          
+          {!loading && (results.movies.length > 0 || results.shows.length > 0) && (
             <>
               {/* Movies Group */}
               {results.movies.length > 0 && (
