@@ -16,7 +16,7 @@ const MovieTrailer = ({ trailer }) => {
         </h2>
       </div>
 
-      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-gray-800 shadow-xl">
+      <div className="relative w-[70%] mx-auto aspect-video rounded-xl overflow-hidden bg-black border border-gray-800 shadow-xl">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${videoKey}?rel=0`}
           title={trailer?.name || 'Movie Trailer'}

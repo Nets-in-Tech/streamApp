@@ -64,12 +64,6 @@ const MovieCast = ({ cast = [] }) => {
                   >
                     {actor.name}
                   </span>
-                  <span
-                    className="text-gray-400 text-[10px] truncate w-full"
-                    title={actor.character}
-                  >
-                    {actor.character || 'Cast'}
-                  </span>
                 </div>
               </div>
             );
