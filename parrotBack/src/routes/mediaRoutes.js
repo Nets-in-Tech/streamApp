@@ -16,8 +16,8 @@ router.get('/trending/:mediaType', getTrendingMedia);
 router.get('/latest/:mediaType', getLatestMedia);
 router.get('/search', searchMedia);
 
-router.get(['/movie/:id', '/tv/:id'], getMediaDetail);
-router.get(['/movie/:id/credits', '/tv/:id/credits'], getMediaCredits);
-router.get(['/movie/:id/recommendations', '/tv/:id/recommendations'], getMediaRecommendations);
+router.get(['/:mediaType/:id'], getMediaDetail);
+router.get(['/:mediaType/:id/credits'], getMediaCredits);
+router.get(['/:mediaType/:id/recommendations'], getMediaRecommendations);
 
 export default router;

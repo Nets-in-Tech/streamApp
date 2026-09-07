@@ -141,8 +141,7 @@ export const searchMedia = async (req, res, next) => {
 // API 4: Movie & TV Show Detail
 export const getMediaDetail = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const mediaType = req.path.startsWith('/api/tv') ? 'tv' : 'movie';
+    const { mediaType, id } = req.params;
     if (!id || isNaN(Number(id))) {
       return res.status(400).json({ error: 'Valid ID is required' });
     }
@@ -197,8 +196,7 @@ export const getMediaDetail = async (req, res, next) => {
 // API 5: Movie & TV Cast / Credits
 export const getMediaCredits = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const mediaType = req.path.startsWith('/api/tv') ? 'tv' : 'movie';
+    const { mediaType, id } = req.params;
     if (!id || isNaN(Number(id))) {
       return res.status(400).json({ error: 'Valid ID is required' });
     }
@@ -226,8 +224,7 @@ export const getMediaCredits = async (req, res, next) => {
 // API 6: Movie & TV Recommendations
 export const getMediaRecommendations = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const mediaType = req.path.startsWith('/api/tv') ? 'tv' : 'movie';
+    const { mediaType, id } = req.params;
     if (!id || isNaN(Number(id))) {
       return res.status(400).json({ error: 'Valid ID is required' });
     }

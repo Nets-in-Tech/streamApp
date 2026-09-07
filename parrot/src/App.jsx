@@ -35,8 +35,7 @@ function App() {
             <Route path="filter/:mediaType" element={<FilterRoute />} />
 
             {/* Detail & Streaming Route (movie or tv) */}
-            <Route path="movie/:id" element={<MovieDetailRoute />} />
-            <Route path="tv/:id" element={<MovieDetailRoute />} />
+            <Route path=":mediaType/:id" element={<MovieDetailRoute />} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/discover/movie/1" replace />} />

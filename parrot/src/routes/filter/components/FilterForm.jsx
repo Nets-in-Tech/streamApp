@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, useLocation, useParams } from 'react-router-dom';
 import { GENRE_MAP } from '../../../constants/genres';
-import { useMediaType } from '../../../context/useMediaType';
 
 const SORT_OPTIONS = [
   { value: 'popularity.desc', label: 'Popularity (High to Low)' },
@@ -12,11 +11,11 @@ const SORT_OPTIONS = [
 
 const RATING_OPTIONS = [
   { value: '', label: 'All Ratings' },
-  { value: '9', label: '9+ Masterpiece' },
-  { value: '8', label: '8+ Excellent' },
-  { value: '7', label: '7+ Good' },
-  { value: '6', label: '6+ Decent' },
-  { value: '5', label: '5+ Average' },
+  { value: '9', label: '9+' },
+  { value: '8', label: '8+' },
+  { value: '7', label: '7+' },
+  { value: '6', label: '6+' },
+  { value: '5', label: '5+' },
 ];
 
 // Generate years from current year down to 1970
@@ -28,9 +27,8 @@ const FilterForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { mediaType: paramMediaType } = useParams();
-  const { activeType } = useMediaType();
 
-  const currentMediaType = paramMediaType || activeType || 'movie';
+  const currentMediaType = paramMediaType || 'movie';
 
   const [genre, setGenre] = useState('');
   const [year, setYear] = useState('');
