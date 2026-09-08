@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import MovieGrid from '../components/MovieGrid';
-import { useMediaType } from '../context/useMediaType';
 
 const LatestRoute = () => {
   const { mediaType, page = '1' } = useParams();
   const navigate = useNavigate();
-  const { activeType } = useMediaType();
 
   const [items, setItems] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  const effectiveMediaType = mediaType || activeType || 'movie';
+  const effectiveMediaType = mediaType || 'movie';
   const effectivePage = parseInt(page, 10) || 1;
 
   useEffect(() => {
