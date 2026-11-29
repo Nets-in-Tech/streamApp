@@ -9,7 +9,7 @@ A full-stack movie and TV show streaming web application built for anyone who lo
 - **Live Demo:** [View Live Link](https://stream-app-pioy.vercel.app/)
 - **Preview:**
 
-  <img width="1920" height="1016" alt="stream app" src="https://github.com/user-attachments/assets/a5eeb27b-802b-481c-8ccb-3dd36632318b" />
+<img width="1920" height="1016" alt="stream app" src="https://github.com/user-attachments/assets/a5eeb27b-802b-481c-8ccb-3dd36632318b" />
 
 ---
 
