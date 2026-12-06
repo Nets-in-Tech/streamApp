@@ -12,7 +12,7 @@ export const globalErrorHandler = (err, req, res, next) => {
     return res.status(502).json({
       error: 'Upstream TMDB error',
       status,
-      message: data?.status_message || err.message,
+      message: data?.status_message || 'Failed to fetch data from TMDB',
     });
   }
 
