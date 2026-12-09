@@ -21,17 +21,13 @@ function App() {
             {/* Routes wrapped with HeroLayout (Hero + Outlet) */}
             <Route element={<HeroLayout />}>
               <Route path="discover/:mediaType/:page" element={<DiscoverRoute />} />
-              <Route path="genre/:genreId" element={<DiscoverRoute />} />
-              <Route path="genre/:genreId/:page" element={<DiscoverRoute />} />
               <Route path="genre/:mediaType/:genreId" element={<DiscoverRoute />} />
               <Route path="genre/:mediaType/:genreId/:page" element={<DiscoverRoute />} />
               <Route path="latest/:mediaType/:page" element={<LatestRoute />} />
               <Route path="latest/:mediaType" element={<LatestRoute />} />
-              <Route path="latest" element={<LatestRoute />} />
             </Route>
 
             {/* Filter Route (under Layout, but not within HeroLayout, with dynamic URL) */}
-            <Route path="filter" element={<FilterRoute />} />
             <Route path="filter/:mediaType" element={<FilterRoute />} />
 
             {/* Detail & Streaming Route (movie or tv) */}
