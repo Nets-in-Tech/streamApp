@@ -5,8 +5,8 @@ import request from 'supertest';
 // Load the app. We need the env vars, so import dotenv first during test setup.
 process.env.NODE_ENV = 'test';
 
-// Import app (server.js guards startup with NODE_ENV !== 'test')
-const { app } = await import('../server.js');
+// Import app
+const { default: app } = await import('../server.js');
 
 // A helper to start an ephemeral listener for supertest
 let server;
