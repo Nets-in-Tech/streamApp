@@ -4,6 +4,7 @@ import ScrollArrow from './ui/ScrollArrow';
 
 const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
   if (totalPages <= 1) return null;
+  const safeCurrentPage = Math.min(totalPages, Math.max(1, currentPage));
 
   const getPageNumbers = () => {
     const pages = [];
@@ -51,11 +52,11 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
           <Button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`px-3 py-1 rounded text-sm font-semibold transition-all ${
-              page === currentPage
+            className={`px-3 py-1 rounded text-sm font-semibold transition-all 
+              ${page === safeCurrentPage
                 ? 'bg-red-600 text-white font-bold scale-105'
                 : 'bg-gray-800/80 hover:bg-gray-700 text-gray-300'
-            }`}
+              }`}
           >
             {page}
           </Button>
