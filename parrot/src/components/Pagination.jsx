@@ -58,7 +58,6 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
                 ? 'bg-red-600 text-white font-bold scale-105'
                 : 'bg-gray-800/80 hover:bg-gray-700 text-gray-300'
               }`}
-              }`}
           >
             {page}
           </Button>
@@ -82,7 +81,7 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
         onClick={() => onPageChange(Math.min(totalPages, safeCurrentPage + 1))}
         className="!static !translate-y-0 text-xs"
       />
-    </div >
+    </div>
   );
 };
 
