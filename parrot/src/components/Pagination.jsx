@@ -9,8 +9,9 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
   const getPageNumbers = () => {
     const pages = [];
     const maxVisible = 5;
+    const safeCurrentPage = Math.min(totalPages, Math.max(1, currentPage));
 
-    let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+    let start = Math.max(1, safeCurrentPage - Math.floor(maxVisible / 2));
     let end = start + maxVisible - 1;
 
     if (end > totalPages) {
@@ -31,7 +32,7 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
     <div className="relative flex items-center justify-center gap-2 my-8 px-12 py-4 bg-black/40 rounded-lg max-w-xl mx-auto">
       <ScrollArrow
         direction="left"
-        onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+        onClick={() => onPageChange(Math.max(1, safeCurrentPage - 1))}
         className="!static !translate-y-0 text-xs"
       />
 
@@ -57,6 +58,7 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
                 ? 'bg-red-600 text-white font-bold scale-105'
                 : 'bg-gray-800/80 hover:bg-gray-700 text-gray-300'
               }`}
+              }`}
           >
             {page}
           </Button>
@@ -77,10 +79,10 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }) => {
 
       <ScrollArrow
         direction="right"
-        onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+        onClick={() => onPageChange(Math.min(totalPages, safeCurrentPage + 1))}
         className="!static !translate-y-0 text-xs"
       />
-    </div>
+    </div >
   );
 };
 

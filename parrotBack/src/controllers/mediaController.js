@@ -142,7 +142,8 @@ export const searchMedia = async (req, res, next) => {
 export const getMediaDetail = async (req, res, next) => {
   try {
     const { mediaType, id } = req.params;
-    if (!id || isNaN(Number(id))) {
+    if (!validateMediaType(mediaType, res)) return;
+    if (!id || (Number.isInteger(id) && id > 0)) {
       return res.status(400).json({ error: 'Valid ID is required' });
     }
 
@@ -179,10 +180,10 @@ export const getMediaDetail = async (req, res, next) => {
         tagline: item.tagline,
         trailer: trailerObj
           ? {
-              key: trailerObj.key,
-              name: trailerObj.name,
-              site: trailerObj.site,
-            }
+            key: trailerObj.key,
+            name: trailerObj.name,
+            site: trailerObj.site,
+          }
           : null,
       };
     });

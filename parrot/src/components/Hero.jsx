@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import ScrollArrow from './ui/ScrollArrow';
 
 const fetchTrending = async (mediaType) => {
-  
+
   const res = await fetch(`/api/trending/${mediaType}`);
   if (!res.ok) {
     throw new Error('Failed to fetch trending content');
@@ -14,9 +14,10 @@ const fetchTrending = async (mediaType) => {
 };
 
 const Hero = () => {
-  const { mediaType } = useParams();
+  const { mediaTypefirst } = useParams();
   const [currentIndex, setCurrentIndex] = useState(0);
   const navigate = useNavigate();
+  const mediaType = mediaTypefirst || 'movie';
 
   const { data: items = [], isLoading, isError } = useQuery({
     queryKey: ['trending', mediaType],
@@ -72,9 +73,8 @@ const Hero = () => {
           <div
             key={item.id}
             onClick={() => navigate(`/${mediaType}/${item.id}`)}
-            className={`absolute inset-0 transition-opacity duration-500 ease-in-out cursor-pointer group ${
-              isCurrent ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'
-            }`}
+            className={`absolute inset-0 transition-opacity duration-500 ease-in-out cursor-pointer group ${isCurrent ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'
+              }`}
           >
             <img
               src={backdropUrl}

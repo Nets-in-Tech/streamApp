@@ -7,7 +7,8 @@ import GenreButton from './GenreButton';
 
 const Nav = () => {
   const location = useLocation();
-  const { mediaType } = useParams();
+  const { mediaTypefirst } = useParams();
+  const mediaType = mediaTypefirst || 'movie';
 
   return (
     <ContainerDiv
@@ -52,11 +53,10 @@ const Nav = () => {
           <div className="flex items-center gap-4 text-xs">
             <Link to={`/latest/${mediaType}/1`}>
               <Button
-                className={`text-xs transition-colors ${
-                  location.pathname.startsWith('/latest')
+                className={`text-xs transition-colors ${location.pathname.startsWith('/latest')
                     ? 'font-bold text-red-500 underline underline-offset-4'
                     : 'opacity-70 hover:opacity-100'
-                }`}
+                  }`}
               >
                 Latest
               </Button>
@@ -65,11 +65,10 @@ const Nav = () => {
             <GenreButton />
             <Link to={`/filter/${mediaType}`}>
               <Button
-                className={`text-xs transition-colors ${
-                  location.pathname.startsWith('/filter')
+                className={`text-xs transition-colors ${location.pathname.startsWith('/filter')
                     ? 'font-bold text-red-500 underline underline-offset-4'
                     : 'opacity-70 hover:opacity-100'
-                }`}
+                  }`}
               >
                 Filter
               </Button>
